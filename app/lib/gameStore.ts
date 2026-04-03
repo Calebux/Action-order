@@ -47,12 +47,17 @@ interface GameState {
     // Player identity (Celo wallet address)
     playerAddress: string | null;
 
+    // Wager
+    wagerActive: boolean;
+    wagerTxHash: string | null;
+
     // Points
     playerPoints: number;
     pointsThisRound: number;
 
     // Actions
     setPlayerAddress: (address: string | null) => void;
+    setWager: (active: boolean, txHash: string | null) => void;
     selectCharacter: (character: Character) => void;
     startMatch: () => void;
     addCardToSlot: (card: Card) => void;
@@ -84,10 +89,13 @@ export const useGameStore = create<GameState>()(
     matchId: null,
     setMatchId: (id) => set({ matchId: id }),
     playerAddress: null,
+    wagerActive: false,
+    wagerTxHash: null,
     playerPoints: 0,
     pointsThisRound: 0,
 
     setPlayerAddress: (address) => set({ playerAddress: address }),
+    setWager: (active, txHash) => set({ wagerActive: active, wagerTxHash: txHash }),
 
     selectCharacter: (character) => {
         set({ selectedCharacter: character });
@@ -264,6 +272,8 @@ export const useGameStore = create<GameState>()(
             maxEnergy: 10,
             playerPoints: state.playerPoints, // keep — persisted to localStorage
             pointsThisRound: 0,
+            wagerActive: false,
+            wagerTxHash: null,
         }));
     },
     }),

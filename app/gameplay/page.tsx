@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { useAccount } from "wagmi";
 import { useGameStore } from "../lib/gameStore";
 import { Card, CardType } from "../lib/gameData";
 import { SlotResult } from "../lib/combatEngine";
@@ -318,8 +319,14 @@ export default function Gameplay() {
     pointsThisRound,
     precomputedRound,
     matchId,
+    wagerActive,
   } = useGameStore();
+  const { address } = useAccount();
   const syncedRoundEndRef = useRef(false);
+
+  // Payout state
+  const [payoutState, setPayoutState] = useState<"idle" | "loading" | "done" | "error">("idle");
+  const [payoutTxHash, setPayoutTxHash] = useState<string | null>(null);
 
   const playerCards = currentOrder.filter((c): c is Card => c !== null);
   const [revealedSlots, setRevealedSlots] = useState(0);
@@ -451,6 +458,25 @@ export default function Gameplay() {
     setTotalOpponentKnock(0);
     nextRound();
     router.push("/loadout");
+  };
+
+  const handleClaimPayout = async () => {
+    if (!address || !matchId || payoutState !== "idle") return;
+    setPayoutState("loading");
+    try {
+      const res = await fetch("/api/payout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ winner: address, matchId }),
+      });
+      const data = await res.json() as { txHash?: string; error?: string };
+      if (!res.ok || data.error) throw new Error(data.error ?? "Payout failed");
+      setPayoutTxHash(data.txHash ?? null);
+      setPayoutState("done");
+    } catch (e) {
+      console.error(e);
+      setPayoutState("error");
+    }
   };
 
   const handleBackToMenu = () => {
@@ -1014,6 +1040,52 @@ export default function Gameplay() {
                     <p style={{ fontSize: 9, fontWeight: 700, textTransform: "uppercase", letterSpacing: 2, color: "#6b7280", marginBottom: 4 }}>Total Points</p>
                     <p style={{ fontSize: 22, fontWeight: 800, color: accentColor, margin: 0, textShadow: `0 0 12px ${accentGlow}` }}>{playerPoints} PTS</p>
                   </div>
+
+                  {/* Wager payout — only shown when player wagered and won */}
+                  {wagerActive && won && (
+                    <div style={{ marginBottom: 20 }}>
+                      {payoutState === "idle" && (
+                        <button
+                          onClick={() => void handleClaimPayout()}
+                          style={{
+                            width: "100%", padding: "14px 0",
+                            background: "linear-gradient(135deg, rgba(74,222,128,0.15), rgba(74,222,128,0.05))",
+                            border: "1.5px solid #4ade80",
+                            borderRadius: 6, cursor: "pointer",
+                            display: "flex", alignItems: "center", justifyContent: "center", gap: 10,
+                            fontFamily: "inherit",
+                          }}
+                        >
+                          <span className="material-icons" style={{ fontSize: 20, color: "#4ade80" }}>payments</span>
+                          <span style={{ fontSize: 14, fontWeight: 700, color: "#4ade80", textTransform: "uppercase", letterSpacing: 3 }}>
+                            Claim 0.18 cUSD
+                          </span>
+                        </button>
+                      )}
+                      {payoutState === "loading" && (
+                        <div style={{ textAlign: "center", padding: "14px 0" }}>
+                          <span style={{ fontSize: 13, color: "#b9e7f4", letterSpacing: 1 }}>Sending payout…</span>
+                        </div>
+                      )}
+                      {payoutState === "done" && (
+                        <div style={{ textAlign: "center", padding: "14px 0" }}>
+                          <span style={{ fontSize: 13, color: "#4ade80", letterSpacing: 0.5 }}>
+                            ✓ 0.18 cUSD sent!{" "}
+                            {payoutTxHash && (
+                              <span style={{ fontSize: 11, color: "#6b7280", wordBreak: "break-all" }}>
+                                tx: {payoutTxHash.slice(0, 14)}…
+                              </span>
+                            )}
+                          </span>
+                        </div>
+                      )}
+                      {payoutState === "error" && (
+                        <div style={{ textAlign: "center", padding: "14px 0" }}>
+                          <span style={{ fontSize: 12, color: "#f87171" }}>Payout failed — contact support with match ID: {matchId}</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   {/* Return to menu button */}
                   <button onClick={handleBackToMenu} className="ko-btn ko-btn-primary" style={{ width: "100%", padding: "15px 0" }}>

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useGameStore } from "../lib/gameStore";
 import { useAccount } from "wagmi";
 import { formatAddress } from "../lib/minipay";
+import { WagerModal } from "../components/WagerModal";
 
 const BG_IMAGE =
   "https://www.figma.com/api/mcp/asset/391bcf4f-350f-4a5a-8d08-9aad39c53e12";
@@ -18,6 +19,7 @@ type MatchType = "casual" | "ranked" | "tourney";
 export default function CreateMatch() {
   const [matchType, setMatchType] = useState<MatchType>("ranked");
   const [copied, setCopied] = useState(false);
+  const [showWager, setShowWager] = useState(false);
   const router = useRouter();
   const resetMatch = useGameStore((s) => s.resetMatch);
 
@@ -25,6 +27,15 @@ export default function CreateMatch() {
 
   const handleCreateMatch = () => {
     resetMatch();
+    if (address) {
+      setShowWager(true);
+    } else {
+      router.push("/ready");
+    }
+  };
+
+  const handleWagerDone = () => {
+    setShowWager(false);
     router.push("/ready");
   };
 
@@ -255,6 +266,13 @@ export default function CreateMatch() {
           </div>
         </div>
       </div>
+
+      {showWager && (
+        <WagerModal
+          onConfirmed={handleWagerDone}
+          onSkip={handleWagerDone}
+        />
+      )}
     </div>
   );
 }
