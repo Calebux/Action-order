@@ -1,5 +1,5 @@
 {
-  "name": "knock-order",
+  "name": "knock-order-minipay",
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
@@ -12,15 +12,14 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "@cartridge/connector": "^0.13.9",
-    "@dojoengine/core": "^1.8.8",
-    "@provable-games/denshokan-sdk": "^0.1.13",
-    "@starknet-react/core": "^5.0.3",
-    "get-starknet-core": "^4.0.0",
+    "@rainbow-me/rainbowkit": "^2.2.4",
+    "@tanstack/react-query": "^5.72.2",
     "next": "^16.1.6",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
-    "starknet": "^9.4.2",
+    "valtio": "^2.3.1",
+    "viem": "^2.23.5",
+    "wagmi": "^2.14.11",
     "zustand": "^5.0.11"
   },
   "devDependencies": {

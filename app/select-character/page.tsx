@@ -40,7 +40,7 @@ export default function SelectCharacter() {
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [timer, setTimer] = useState(44);
   const router = useRouter();
-  const { selectCharacter, startMatch, cartridgeUsername } = useGameStore();
+  const { selectCharacter, startMatch, playerAddress } = useGameStore();
 
   const activeChar = CHARACTERS[selectedIdx] || CHARACTERS[0];
 
@@ -93,8 +93,8 @@ export default function SelectCharacter() {
         <div className="absolute flex items-center rounded-lg border border-[#222f42] p-[9px]"
           style={{ top: "calc(50% - 353.5px)", left: 1200, transform: "translateY(-50%)", backdropFilter: "blur(6px)", backgroundColor: "#b9e7f4" }}>
           <div className="flex flex-col items-end" style={{ width: 127 }}>
-            <span className="font-bold uppercase text-right text-black" style={{ fontSize: 10, letterSpacing: 1 }}>Cartridge Identity</span>
-            <span className="font-medium text-right text-black" style={{ fontSize: 14 }}>{cartridgeUsername ?? "Guest"}</span>
+            <span className="font-bold uppercase text-right text-black" style={{ fontSize: 10, letterSpacing: 1 }}>Celo Wallet</span>
+            <span className="font-medium text-right text-black" style={{ fontSize: 14 }}>{playerAddress ? `${playerAddress.slice(0, 6)}…${playerAddress.slice(-4)}` : "Guest"}</span>
           </div>
           <div className="relative ml-4 shrink-0">
             <div className="relative rounded border-2 border-[#222f42] overflow-hidden" style={{ width: 40, height: 40 }}>

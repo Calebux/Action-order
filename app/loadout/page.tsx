@@ -2,11 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAccount } from "@starknet-react/core";
 import { useGameStore } from "../lib/gameStore";
-import { useDojoWorld } from "../lib/dojo";
-import { frontendCardIdToContractId } from "../lib/dojo/cardIds";
-import { RpcProvider } from "starknet";
 import { CARDS, Card, CardType } from "../lib/gameData";
 
 // ── Assets ─────────────────────────────────────────────────────────────────
@@ -89,11 +85,7 @@ export default function Loadout() {
     maxEnergy,
     matchId,
   } = useGameStore();
-  const { isReady: dojoReady, actions: dojoActions, config: dojoConfig } = useDojoWorld();
-  const { account } = useAccount();
   const [lockError, setLockError] = useState<string | null>(null);
-  const [lockingOnChain, setLockingOnChain] = useState(false);
-  const [waitingOpponent, setWaitingOpponent] = useState(false);
 
   const currentFilter = TABS[activeTab].filter;
   const accentColor = TYPE_COLORS[currentFilter];
@@ -129,53 +121,10 @@ export default function Loadout() {
     return () => window.removeEventListener("resize", scale);
   }, []);
 
-  const handleLockOrder = async () => {
+  const handleLockOrder = () => {
     if (!isOrderComplete) return;
     setLockError(null);
-    const matchIdNum = matchId && /^\d+$/.test(matchId) ? BigInt(matchId) : null;
-    const slotIds = currentOrder.map((c) =>
-      c ? frontendCardIdToContractId(c.id) : 1
-    );
-    lockOrder(); // local state first
-    if (dojoReady && dojoActions && account && matchIdNum !== null) {
-      setLockingOnChain(true);
-      try {
-        await dojoActions.LockMoves.lockMoves(account, matchIdNum, slotIds);
-      } catch (e) {
-        setLockError(e instanceof Error ? e.message : "Lock on-chain failed");
-        setLockingOnChain(false);
-        return;
-      }
-      setLockingOnChain(false);
-      // Wait for opponent to lock before proceeding
-      setWaitingOpponent(true);
-      // Dojo EventEmitted: keys[1] = event type selector, data[1] = match_id
-      const MOVES_LOCKED_SELECTOR = "0x65ff290e360caadddb3400c37b1c419eb2c5188488db0fac5c89f41835780e9";
-      const rpc = new RpcProvider({ nodeUrl: dojoConfig.rpcUrl });
-      const pollBothLocked = async (): Promise<void> => {
-        try {
-          const res = await rpc.getEvents({
-            address: dojoConfig.worldAddress,
-            keys: [[], [MOVES_LOCKED_SELECTOR]],
-            from_block: { block_number: 0 },
-            to_block: "latest",
-            chunk_size: 100,
-          });
-          // Post-filter by match_id (data[1]); need >= 2 MovesLocked (one per player)
-          const locked = (res.events ?? []).filter(e => {
-            try { return BigInt(e.data?.[1] ?? "0") === matchIdNum; } catch { return false; }
-          });
-          if (locked.length >= 2) {
-            router.push("/gameplay");
-            return;
-          }
-        } catch { /* silent */ }
-        await new Promise((r) => setTimeout(r, 3000));
-        return pollBothLocked();
-      };
-      void pollBothLocked();
-      return;
-    }
+    lockOrder();
     router.push("/gameplay");
   };
 
@@ -588,15 +537,14 @@ export default function Loadout() {
           <div style={{ position: "absolute", left: "50%", transform: "translateX(-50%)", bottom: 16, zIndex: 20, display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
             <button
               onClick={handleLockOrder}
-              disabled={lockingOnChain || waitingOpponent}
               className="ko-btn ko-btn-primary"
               style={{ padding: "12px 40px" }}
             >
               <span className="ko-btn-text" style={{
                 fontSize: 18, fontWeight: 800, textTransform: "uppercase",
                 letterSpacing: 3, color: "#fff",
-              }}>{waitingOpponent ? "Waiting for opponent…" : lockingOnChain ? "Locking on-chain…" : "LOCK SEQUENCE"}</span>
-              {!lockingOnChain && !waitingOpponent && <span className="material-icons ko-btn-icon" style={{ fontSize: 22, color: "#fff" }}>double_arrow</span>}
+              }}>LOCK SEQUENCE</span>
+              <span className="material-icons ko-btn-icon" style={{ fontSize: 22, color: "#fff" }}>double_arrow</span>
             </button>
             {lockError && <span style={{ fontSize: 12, color: "#f87171" }}>{lockError}</span>}
           </div>

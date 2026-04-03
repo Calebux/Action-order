@@ -1,12 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useGameStore } from "../lib/gameStore";
-import { useAccount, useConnect } from "@starknet-react/core";
-import { getConnector } from "../lib/cartridge";
-import { useDojoWorld } from "../lib/dojo";
-import { RpcProvider } from "starknet";
+import { useAccount } from "wagmi";
+import { formatAddress } from "../lib/minipay";
 
 const BG_IMAGE =
   "https://www.figma.com/api/mcp/asset/391bcf4f-350f-4a5a-8d08-9aad39c53e12";
@@ -17,110 +15,15 @@ const LOGO_IMAGE =
 
 type MatchType = "casual" | "ranked" | "tourney";
 
-async function resolveCartridgeUsername(username: string): Promise<string | null> {
-  if (!username.trim()) return null;
-  try {
-    const res = await fetch("https://api.cartridge.gg/query", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        query: `{ controller(username: ${JSON.stringify(username.trim())}, chainId: "SN_SEPOLIA") { address } }`,
-      }),
-    });
-    const json = await res.json();
-    return (json?.data?.controller?.address as string) ?? null;
-  } catch {
-    return null;
-  }
-}
-
 export default function CreateMatch() {
   const [matchType, setMatchType] = useState<MatchType>("ranked");
-  const [opponentUsername, setOpponentUsername] = useState("");
-  const [resolvedAddress, setResolvedAddress] = useState<string | null>(null);
-  const [resolving, setResolving] = useState(false);
-  const [dojoCreating, setDojoCreating] = useState(false);
-  const [dojoError, setDojoError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const router = useRouter();
   const resetMatch = useGameStore((s) => s.resetMatch);
-  const setMatchId = useGameStore((s) => s.setMatchId);
-  const setCartridgeUsername = useGameStore((s) => s.setCartridgeUsername);
-  const cartridgeUsername = useGameStore((s) => s.cartridgeUsername);
 
-  const { connect } = useConnect();
-  const { status, account } = useAccount();
-  const { isReady: dojoReady, actions: dojoActions, config: dojoConfig } = useDojoWorld();
+  const { address } = useAccount();
 
-  // Open Cartridge popup if not already connected
-  useEffect(() => {
-    if (status === "disconnected") {
-      connect({ connector: getConnector() });
-    }
-  }, [status, connect]);
-
-  // Fetch and store username once connected
-  useEffect(() => {
-    if (status !== "connected") return;
-    const usernamePromise = getConnector()?.username();
-    usernamePromise?.then((name) => {
-      setCartridgeUsername(name ?? null);
-    }).catch(() => { /* silent */ });
-  }, [status, setCartridgeUsername]);
-
-  // Debounced Cartridge username → address resolution
-  useEffect(() => {
-    if (!opponentUsername.trim()) {
-      setResolvedAddress(null);
-      setResolving(false);
-      return;
-    }
-    setResolving(true);
-    setResolvedAddress(null);
-    const timer = setTimeout(async () => {
-      const addr = await resolveCartridgeUsername(opponentUsername);
-      setResolvedAddress(addr);
-      setResolving(false);
-    }, 600);
-    return () => clearTimeout(timer);
-  }, [opponentUsername]);
-
-  const handleCreateMatch = async () => {
-    if (dojoReady && dojoActions && account && resolvedAddress) {
-      setDojoError(null);
-      setDojoCreating(true);
-      try {
-        const res = await dojoActions.MatchSetup.createMatch(
-          account,
-          resolvedAddress as `0x${string}`,
-          matchType === "tourney" ? 5 : 3
-        );
-        const txHash = res.transaction_hash;
-        const rpc = new RpcProvider({ nodeUrl: dojoConfig.rpcUrl });
-        const receipt = await rpc.waitForTransaction(txHash, { retryInterval: 1000 });
-        const receiptAny = receipt as unknown as { events?: { from_address?: string; keys?: string[]; data?: string[] }[] };
-        const worldAddr = (dojoConfig.worldAddress ?? "").toLowerCase();
-        // Dojo EventEmitted structure: keys[1] = event type selector, data[1] = match_id (#[key] field)
-        // MatchCreated selector from manifest
-        const MATCH_CREATED_SELECTOR = "0x199ebe35c5cd3caaf8f8d7137a307e01bee043b122843117644198c0847f45a";
-        const matchCreatedEvent = receiptAny.events?.find((e) => {
-          if (worldAddr && (e.from_address ?? "").toLowerCase() !== worldAddr) return false;
-          if ((e.keys?.[1] ?? "").toLowerCase() !== MATCH_CREATED_SELECTOR) return false;
-          return (e.data?.length ?? 0) >= 2;
-        });
-        // data[0] = keys span length (2: match_id + player_a), data[1] = match_id
-        const matchIdFromEvent = matchCreatedEvent ? String(BigInt(matchCreatedEvent.data![1])) : null;
-        const newMatchId = matchIdFromEvent ?? `tx-${txHash.slice(0, 10)}`;
-        resetMatch();
-        setMatchId(newMatchId);
-        router.push("/ready");
-      } catch (err) {
-        setDojoError(err instanceof Error ? err.message : "Transaction failed");
-      } finally {
-        setDojoCreating(false);
-      }
-      return;
-    }
+  const handleCreateMatch = () => {
     resetMatch();
     router.push("/ready");
   };
@@ -151,7 +54,7 @@ export default function CreateMatch() {
         />
       </div>
 
-      {/* Cartridge Identity (top right) */}
+      {/* Wallet Identity (top right) */}
       <div
         className="absolute flex items-center rounded-lg border border-[#222f42] p-[9px]"
         style={{
@@ -167,27 +70,27 @@ export default function CreateMatch() {
             className="text-black font-bold text-right uppercase tracking-[1px]"
             style={{ fontSize: "10px", lineHeight: "10px" }}
           >
-            Cartridge Identity
+            Celo Wallet
           </span>
           <span
             className="text-black font-medium text-right"
             style={{ fontSize: "14px", lineHeight: "20px" }}
           >
-            {cartridgeUsername ?? (status === "connecting" ? "Connecting…" : "Guest")}
+            {address ? formatAddress(address) : "Not connected"}
           </span>
-          {account?.address && (
+          {address && (
             <button
               onClick={() => {
-                void navigator.clipboard.writeText(account.address).then(() => {
+                void navigator.clipboard.writeText(address).then(() => {
                   setCopied(true);
                   setTimeout(() => setCopied(false), 2000);
                 });
               }}
               className="flex items-center gap-[3px] mt-[2px] cursor-pointer"
-              title={account.address}
+              title={address}
             >
               <span className="text-[#222f42] font-mono text-right" style={{ fontSize: "8px" }}>
-                {account.address.slice(0, 6)}…{account.address.slice(-4)}
+                {address.slice(0, 6)}…{address.slice(-4)}
               </span>
               <span className="material-icons text-[#222f42]" style={{ fontSize: "9px" }}>
                 {copied ? "check" : "content_copy"}
@@ -204,7 +107,7 @@ export default function CreateMatch() {
           </div>
           <div
             className="absolute -bottom-1 -right-1 rounded-full border-2 border-[#0a060e]"
-            style={{ width: "12px", height: "12px", backgroundColor: "#8c25f4" }}
+            style={{ width: "12px", height: "12px", backgroundColor: address ? "#4ade80" : "#6b7280" }}
           />
         </div>
       </div>
@@ -281,45 +184,6 @@ export default function CreateMatch() {
                   </div>
                 </div>
 
-                {/* On-chain: Opponent Cartridge username (optional — leave blank to play solo) */}
-                {dojoReady && (
-                  <div className="flex flex-col gap-[6px] items-start w-full">
-                    <label className="text-white font-bold uppercase tracking-[2.7px]" style={{ fontSize: "9px", lineHeight: "12px" }}>
-                      Opponent Cartridge username <span className="text-[#56a4cb] normal-case tracking-normal" style={{ fontSize: "8px" }}>(optional — leave blank for solo vs AI)</span>
-                    </label>
-                    <div className="relative w-full">
-                      <input
-                        type="text"
-                        value={opponentUsername}
-                        onChange={(e) => setOpponentUsername(e.target.value)}
-                        placeholder="cartridge username"
-                        className="w-full rounded-[6px] border border-[#56a4cb] p-[9.75px] pr-8 bg-[rgba(30,41,59,0.5)] text-[#f1f5f9] placeholder:text-[#64748b]"
-                        style={{ fontSize: "10.5px" }}
-                      />
-                      {opponentUsername.trim() && (
-                        <span
-                          className="absolute right-2 top-1/2 -translate-y-1/2 material-icons"
-                          style={{
-                            fontSize: "14px",
-                            color: resolving ? "#94a3b8" : resolvedAddress ? "#4ade80" : "#f87171",
-                          }}
-                        >
-                          {resolving ? "pending" : resolvedAddress ? "check_circle" : "cancel"}
-                        </span>
-                      )}
-                    </div>
-                    {resolvedAddress && (
-                      <p className="text-[#56a4cb]" style={{ fontSize: "8px" }}>
-                        {resolvedAddress.slice(0, 10)}…{resolvedAddress.slice(-6)}
-                      </p>
-                    )}
-                    {opponentUsername.trim() && !resolving && !resolvedAddress && (
-                      <p className="text-red-400" style={{ fontSize: "8px" }}>Username not found on Starknet Sepolia</p>
-                    )}
-                    {dojoError && <p className="text-red-400 text-xs">{dojoError}</p>}
-                  </div>
-                )}
-
                 {/* Deck Selection + Server Region */}
                 <div className="flex gap-[18px] items-start w-full" style={{ height: "67.5px" }}>
                   <div className="flex-1 flex flex-col gap-[6px] items-start self-stretch">
@@ -350,19 +214,18 @@ export default function CreateMatch() {
                 {/* Create Match Button */}
                 <div className="flex flex-col gap-3 items-start w-full pt-[18px]">
                   <button
-                    onClick={() => void handleCreateMatch()}
-                    disabled={dojoCreating}
-                    className="flex w-full py-[15px] ko-btn ko-btn-primary animate-pulse disabled:opacity-50 disabled:cursor-not-allowed"
+                    onClick={handleCreateMatch}
+                    className="flex w-full py-[15px] ko-btn ko-btn-primary animate-pulse"
                     style={{ animationDuration: "3s" }}
                   >
                     <span className="material-icons text-white ko-btn-icon" style={{ fontSize: "18px" }}>radar</span>
                     <span className="text-white font-bold uppercase tracking-[6px] pl-3 ko-btn-text" style={{ fontSize: "15px", lineHeight: "21px" }}>
-                      {dojoCreating ? "Creating on-chain…" : "Create Match"}
+                      Create Match
                     </span>
                     <span className="material-icons text-white pl-3 ko-btn-icon" style={{ fontSize: "18px" }}>radar</span>
                   </button>
                   <p className="text-white text-center uppercase tracking-[1.5px] w-full" style={{ fontSize: "7.5px", lineHeight: "11.25px" }}>
-                    Establishing secure P2P connection via Cartridge Layer...
+                    Establishing secure connection on Celo...
                   </p>
                 </div>
               </div>

@@ -3,8 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useGameStore } from "../lib/gameStore";
-import { useAccount } from "@starknet-react/core";
-import { useDojoWorld } from "../lib/dojo";
 
 const BG_IMAGE = "https://www.figma.com/api/mcp/asset/144683b5-580d-47ef-bc8e-0c40d1f968fe";
 const LOGO    = "https://www.figma.com/api/mcp/asset/a6c81a09-6dae-4ce3-8262-4d237cd2c9c4";
@@ -19,12 +17,10 @@ export default function JoinMatch() {
   const router = useRouter();
   const resetMatch = useGameStore((s) => s.resetMatch);
   const setMatchId = useGameStore((s) => s.setMatchId);
-  const { account } = useAccount();
-  const { isReady: dojoReady, actions: dojoActions } = useDojoWorld();
 
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
-  const [joining, setJoining] = useState(false);
+  const [joining] = useState(false);
 
   useEffect(() => {
     const scale = () => {
@@ -58,25 +54,8 @@ export default function JoinMatch() {
       return;
     }
 
-    const matchIdNum = /^\d+$/.test(matchCode) ? BigInt(matchCode) : null;
-
-    if (dojoReady && dojoActions && account && matchIdNum !== null) {
-      setError("");
-      setJoining(true);
-      try {
-        await dojoActions.MatchSetup.joinMatch(account, matchIdNum);
-        resetMatch();
-        setMatchId(matchCode);
-        router.push("/select-character");
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "Join failed");
-      } finally {
-        setJoining(false);
-        return;
-      }
-    }
-
     resetMatch();
+    setMatchId(matchCode);
     router.push("/select-character");
   };
 

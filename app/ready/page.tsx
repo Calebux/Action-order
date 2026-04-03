@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react"; // useState kept for copied
 import { useRouter } from "next/navigation";
 import { useGameStore } from "../lib/gameStore";
-import { useEgsScore, decodeEgsScore, EGS_ADAPTER_ADDRESS } from "../lib/dojo/egs";
+import { useAccount } from "wagmi";
+import { formatAddress } from "../lib/minipay";
 
 // ── Figma assets ─────────────────────────────────────────────────
 const BG_IMAGE = "https://www.figma.com/api/mcp/asset/144683b5-580d-47ef-bc8e-0c40d1f968fe";
@@ -26,9 +27,8 @@ export default function ReadyYourDeck() {
   const [challengeUser, setChallengeUser] = useState("");
   const [challenged, setChallenged] = useState(false);
   const storeMatchId = useGameStore((s) => s.matchId);
-  const cartridgeUsername = useGameStore((s) => s.cartridgeUsername);
-  const isOnChain = Boolean(storeMatchId && /^\d+$/.test(storeMatchId));
-  const egsData = useEgsScore(isOnChain ? storeMatchId : null);
+  const { address } = useAccount();
+  const playerLabel = address ? formatAddress(address) : "Guest";
 
   useEffect(() => {
     const scale = () => {
@@ -83,7 +83,7 @@ export default function ReadyYourDeck() {
               Cartridge Identity
             </div>
             <div style={{ fontSize: 14, fontWeight: 500, color: "#000", lineHeight: "20px" }}>
-              {cartridgeUsername ?? "Guest"}
+              {playerLabel}
             </div>
           </div>
           <div style={{ position: "relative" }}>
@@ -265,28 +265,6 @@ export default function ReadyYourDeck() {
                   </button>
                 </div>
 
-                {/* EGS badge — shows when match is on-chain and adapter is configured */}
-                {isOnChain && EGS_ADAPTER_ADDRESS && (
-                  <div style={{
-                    display: "flex", alignItems: "center", gap: 8,
-                    padding: "6px 12px", borderRadius: 8,
-                    border: `1px solid ${egsData?.gameOver ? "#4ade80" : "rgba(90,191,230,0.3)"}`,
-                    backgroundColor: egsData?.gameOver ? "rgba(74,222,128,0.08)" : "rgba(90,191,230,0.05)",
-                    transition: "all 0.4s ease",
-                  }}>
-                    <span className="material-icons" style={{
-                      fontSize: 14,
-                      color: egsData?.gameOver ? "#4ade80" : "#5abfe6",
-                    }}>
-                      {egsData?.gameOver ? "verified" : "security"}
-                    </span>
-                    <span style={{ fontSize: 10, fontWeight: 700, color: egsData?.gameOver ? "#4ade80" : "#5abfe6", letterSpacing: 1.2, textTransform: "uppercase" }}>
-                      {egsData?.gameOver
-                        ? `EGS Verified · ${decodeEgsScore(egsData.score)}`
-                        : "EGS Tracked"}
-                    </span>
-                  </div>
-                )}
 
                 {/* Share Link button */}
                 <button
@@ -422,7 +400,7 @@ export default function ReadyYourDeck() {
                 fontSize: 12, fontWeight: 600, color: "#cbd5e1",
                 lineHeight: "16px",
               }}>
-                CARTRIDGE_ID: {(cartridgeUsername ?? "GUEST").toUpperCase()}
+                CELO: {playerLabel.toUpperCase()}
               </span>
             </div>
           </div>

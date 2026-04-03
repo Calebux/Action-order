@@ -1,21 +1,33 @@
 "use client";
 
-import { useMemo } from "react";
-import { StarknetConfig, cartridgeProvider } from "@starknet-react/core";
-import { sepolia } from "@starknet-react/chains";
-import { getConnector } from "./lib/cartridge";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { WagmiProvider, createConfig, http } from "wagmi";
+import { celo, celoAlfajores } from "wagmi/chains";
+import { RainbowKitProvider, getDefaultWallets } from "@rainbow-me/rainbowkit";
+import "@rainbow-me/rainbowkit/styles.css";
+
+const { connectors } = getDefaultWallets({
+  appName: "Knock Order",
+  projectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID ?? "knock-order",
+});
+
+const config = createConfig({
+  chains: [celoAlfajores, celo],
+  transports: {
+    [celoAlfajores.id]: http(),
+    [celo.id]: http(),
+  },
+  connectors,
+});
+
+const queryClient = new QueryClient();
 
 export function Providers({ children }: { children: React.ReactNode }) {
-  const connectors = useMemo(() => [getConnector()], []);
-
   return (
-    <StarknetConfig
-      chains={[sepolia]}
-      provider={cartridgeProvider()}
-      connectors={connectors}
-      autoConnect
-    >
-      {children}
-    </StarknetConfig>
+    <WagmiProvider config={config}>
+      <QueryClientProvider client={queryClient}>
+        <RainbowKitProvider>{children}</RainbowKitProvider>
+      </QueryClientProvider>
+    </WagmiProvider>
   );
 }

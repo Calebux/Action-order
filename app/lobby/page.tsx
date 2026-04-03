@@ -3,8 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useGameStore } from "../lib/gameStore";
-import { useDojoWorld } from "../lib/dojo";
-import { RpcProvider } from "starknet";
 
 const BG_IMAGE = "https://www.figma.com/api/mcp/asset/322d591d-976a-47a9-8486-41a5a0cc6642";
 const LOGO_IMAGE = "https://www.figma.com/api/mcp/asset/c6286412-f94a-4c9b-83a4-9f042eaff47b";
@@ -19,12 +17,9 @@ export default function Lobby() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const { selectedCharacter, opponentCharacter, matchId } = useGameStore();
-  const { config: dojoConfig } = useDojoWorld();
   const [p1Ready, setP1Ready] = useState(false);
   const [p2Ready, setP2Ready] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
-
-  const isOnChain = Boolean(matchId && /^\d+$/.test(matchId));
 
   const player = selectedCharacter;
   const opponent = opponentCharacter;
@@ -40,43 +35,11 @@ export default function Lobby() {
     return () => window.removeEventListener("resize", scale);
   }, []);
 
-  // Solo: AI auto-readies; On-chain: poll blockchain for PlayerJoined event
+  // AI auto-readies after a short delay
   useEffect(() => {
-    if (!isOnChain) {
-      const t = setTimeout(() => setP2Ready(true), 1500 + Math.random() * 1000);
-      return () => clearTimeout(t);
-    }
-    // On-chain: poll every 3s for a PlayerJoined event for this matchId
-    // Dojo EventEmitted: keys[1] = event type selector, data[1] = match_id
-    const PLAYER_JOINED_SELECTOR = "0x27069c552c0cda44ce1622a9f4fcddc2aef6cb910e5054f91fdf53f1d656aee";
-    const matchIdBig = BigInt(matchId!);
-    const worldAddr = dojoConfig.worldAddress;
-    const rpc = new RpcProvider({ nodeUrl: dojoConfig.rpcUrl });
-    let stopped = false;
-    const poll = async () => {
-      if (stopped) return;
-      try {
-        const res = await rpc.getEvents({
-          address: worldAddr,
-          keys: [[], [PLAYER_JOINED_SELECTOR]],
-          from_block: { block_number: 0 },
-          to_block: "latest",
-          chunk_size: 50,
-        });
-        // Post-filter: data[1] is match_id (data[0] is span length = 2)
-        const joined = (res.events ?? []).filter(e => {
-          try { return BigInt(e.data?.[1] ?? "0") === matchIdBig; } catch { return false; }
-        });
-        if (joined.length >= 1) {
-          setP2Ready(true);
-          return;
-        }
-      } catch { /* silent */ }
-      if (!stopped) setTimeout(poll, 3000);
-    };
-    poll();
-    return () => { stopped = true; };
-  }, [isOnChain, matchId, dojoConfig]);
+    const t = setTimeout(() => setP2Ready(true), 1500 + Math.random() * 1000);
+    return () => clearTimeout(t);
+  }, []);
 
   // Solo: auto-ready P1 after 3s; On-chain: P1 auto-readies (they committed by creating)
   useEffect(() => {

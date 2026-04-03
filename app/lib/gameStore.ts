@@ -44,15 +44,15 @@ interface GameState {
     matchId: string | null;
     setMatchId: (id: string | null) => void;
 
-    // Player identity
-    cartridgeUsername: string | null;
+    // Player identity (Celo wallet address)
+    playerAddress: string | null;
 
     // Points
     playerPoints: number;
     pointsThisRound: number;
 
     // Actions
-    setCartridgeUsername: (name: string | null) => void;
+    setPlayerAddress: (address: string | null) => void;
     selectCharacter: (character: Character) => void;
     startMatch: () => void;
     addCardToSlot: (card: Card) => void;
@@ -83,11 +83,11 @@ export const useGameStore = create<GameState>()(
     maxEnergy: 10,
     matchId: null,
     setMatchId: (id) => set({ matchId: id }),
-    cartridgeUsername: null,
+    playerAddress: null,
     playerPoints: 0,
     pointsThisRound: 0,
 
-    setCartridgeUsername: (name) => set({ cartridgeUsername: name }),
+    setPlayerAddress: (address) => set({ playerAddress: address }),
 
     selectCharacter: (character) => {
         set({ selectedCharacter: character });
