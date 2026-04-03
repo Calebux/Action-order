@@ -40,9 +40,9 @@ export const CHARACTERS: Character[] = [
         knockStat: 85,
         priorityStat: 62,
         drainStat: 40,
-        portrait: "/Two fighters/standing 2.png",
-        fullArt: "/new addition/kaira_lobby.jpg",
-        standingArt: "/Two fighters/standing 2.png",
+        portrait: "/Two fighters/standing 2.webp",
+        fullArt: "/new addition/kaira_lobby.webp",
+        standingArt: "/Two fighters/standing 2.webp",
         color: "#b9e7f4",
         isLocked: false,
     },
@@ -55,7 +55,7 @@ export const CHARACTERS: Character[] = [
         drainStat: 55,
         portrait: "https://www.figma.com/api/mcp/asset/b8323afa-587b-401f-bb4c-8fd52483678b",
         fullArt: "https://www.figma.com/api/mcp/asset/c13f9258-e7cd-4358-bea0-6c9149dc752b",
-        standingArt: "/Characters standing/Whisk_9a87489a13c392485344f4c75994d511eg.jpeg",
+        standingArt: "/Characters standing/Whisk_9a87489a13c392485344f4c75994d511eg.webp",
         color: "#06a8f9",
         isLocked: true,
     },
@@ -68,7 +68,7 @@ export const CHARACTERS: Character[] = [
         drainStat: 50,
         portrait: "https://www.figma.com/api/mcp/asset/b2afb0da-19b7-4a83-b857-1545cc49ff18",
         fullArt: "https://www.figma.com/api/mcp/asset/b2afb0da-19b7-4a83-b857-1545cc49ff18",
-        standingArt: "/Characters standing/Whisk_7338ae2d54853d69dbd43da6240ebd8eeg.jpeg",
+        standingArt: "/Characters standing/Whisk_7338ae2d54853d69dbd43da6240ebd8eeg.webp",
         color: "#8c25f4",
         isLocked: true,
     },
@@ -81,7 +81,7 @@ export const CHARACTERS: Character[] = [
         drainStat: 35,
         portrait: "https://www.figma.com/api/mcp/asset/b2234585-7a80-49a6-8a5d-88a5322aa166",
         fullArt: "https://www.figma.com/api/mcp/asset/5bc89ec7-e8e6-426f-b9d1-9254699e3b92",
-        standingArt: "/Characters standing/Whisk_iznjzdmzmtoivgmw0yn3atytytz0qtl3ygz10cn.jpeg",
+        standingArt: "/Characters standing/Whisk_iznjzdmzmtoivgmw0yn3atytytz0qtl3ygz10cn.webp",
         color: "#f87171",
         isLocked: true,
     },
@@ -92,9 +92,9 @@ export const CHARACTERS: Character[] = [
         knockStat: 60,
         priorityStat: 75,
         drainStat: 90,
-        portrait: "/characters/fighter.png",
-        fullArt: "/characters/fighter.png",
-        standingArt: "/Two fighters/standing .png",
+        portrait: "/characters/fighter.webp",
+        fullArt: "/characters/fighter.webp",
+        standingArt: "/Two fighters/standing .webp",
         color: "#f906a8",
         isLocked: false,
     },
@@ -114,7 +114,7 @@ export const CARDS: Card[] = [
         effect: "Phase through defenses with spectral force",
         color: "#fbac4b",
         bgColor: "#421f1b",
-        image: "/cards/phantom_break.png",
+        image: "/cards/phantom_break.webp",
     },
     {
         id: "storm_kick",
@@ -126,7 +126,7 @@ export const CARDS: Card[] = [
         effect: "Lightning-fast aerial kick",
         color: "#f97316",
         bgColor: "#431407",
-        image: "/cards/storm_kick.png",
+        image: "/cards/storm_kick.webp",
     },
     {
         id: "power_punch",
@@ -138,7 +138,7 @@ export const CARDS: Card[] = [
         effect: "One clean opening is enough. High knock if the strike connects.",
         color: "#ef4444",
         bgColor: "#450a0a",
-        image: "/cards/power_punch.png",
+        image: "/cards/power_punch.webp",
     },
     {
         id: "direct_impact",
@@ -150,7 +150,7 @@ export const CARDS: Card[] = [
         effect: "Direct intent leaves no room to react. Reliable damage if not blocked.",
         color: "#f59e0b",
         bgColor: "#451a03",
-        image: "/cards/direct_impact.png",
+        image: "/cards/direct_impact.webp",
     },
     {
         id: "finisher",
@@ -162,7 +162,7 @@ export const CARDS: Card[] = [
         effect: "This order ends here. Can only be used when the opponent is vulnerable.",
         color: "#d4a017",
         bgColor: "#5c4813",
-        image: "/cards/finisher.png",
+        image: "/cards/finisher.webp",
     },
 
     // Defense cards
@@ -176,7 +176,7 @@ export const CARDS: Card[] = [
         effect: "Stability denies momentum. Blocks low attacks but leaves the head exposed.",
         color: "#60a5ce",
         bgColor: "#1e3a5f",
-        image: "/cards/guard_stance.png",
+        image: "/cards/guard_stance.webp",
     },
     {
         id: "stability",
@@ -188,7 +188,7 @@ export const CARDS: Card[] = [
         effect: "Anticipation defeats brute force. Blocks high strikes and reduces knock.",
         color: "#3b82f6",
         bgColor: "#1e3a5f",
-        image: "/cards/stability.png",
+        image: "/cards/stability.webp",
     },
     {
         id: "reversal_edge",
@@ -200,7 +200,7 @@ export const CARDS: Card[] = [
         effect: "Reflect incoming strike damage back",
         color: "#06b6d4",
         bgColor: "#164e63",
-        image: "/cards/reversal_edge.png",
+        image: "/cards/reversal_edge.webp",
     },
     {
         id: "anticipation",
@@ -212,7 +212,7 @@ export const CARDS: Card[] = [
         effect: "Anticipation defeats brute force. Blocks high strikes and reduces knock.",
         color: "#22d3ee",
         bgColor: "#083344",
-        image: "/cards/anticipation.png",
+        image: "/cards/anticipation.webp",
     },
 
     // Control cards
@@ -226,7 +226,7 @@ export const CARDS: Card[] = [
         effect: "The threat you fear is never the real one. Baits blocks and disrupts reads.",
         color: "#a855f7",
         bgColor: "#3b0764",
-        image: "/cards/mind_game.png",
+        image: "/cards/mind_game.webp",
     },
     {
         id: "evasion",
@@ -238,7 +238,7 @@ export const CARDS: Card[] = [
         effect: "Absence is the cleanest defense. Avoids damage but applies no pressure.",
         color: "#8b5cf6",
         bgColor: "#2e1065",
-        image: "/cards/evasion.png",
+        image: "/cards/evasion.webp",
     },
     {
         id: "pressure_advance",
@@ -250,7 +250,7 @@ export const CARDS: Card[] = [
         effect: "Advance without striking. Forces a response and disrupts timing.",
         color: "#c084fc",
         bgColor: "#581c87",
-        image: "/cards/pressure_advance.png",
+        image: "/cards/pressure_advance.webp",
     },
     {
         id: "disrupt",
@@ -262,7 +262,7 @@ export const CARDS: Card[] = [
         effect: "Turn their force against them. Triggers only against an incoming strike.",
         color: "#d946ef",
         bgColor: "#701a75",
-        image: "/cards/disrupt.png",
+        image: "/cards/disrupt.webp",
     },
 ];
 

@@ -38,7 +38,7 @@ export default function GameAction() {
     <div style={{ width: "100vw", height: "100vh", overflow: "hidden", backgroundColor: "#000", fontFamily: "var(--font-space-grotesk), sans-serif" }}>
       <div ref={wrapRef} style={{ width: DESIGN_W, height: DESIGN_H, transformOrigin: "top left", position: "relative", display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
         <img 
-          src="/new addition/Game action.png" 
+          src="/new addition/Game action.webp" 
           alt="VS Action" 
           style={{ 
             width: "100%", 

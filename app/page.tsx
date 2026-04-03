@@ -435,7 +435,7 @@ export default function KnockOrderLandingPage() {
           <WalletBadge />
           <div className="ko-land-page">
             <img className="ko-bg-image"
-              src="/asset 1.png"
+              src="/asset 1.webp"
               alt="background" />
 
             <div className="ko-logo-wrap">

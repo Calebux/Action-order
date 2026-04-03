@@ -8,7 +8,7 @@ import { Card, CardType } from "../lib/gameData";
 import { SlotResult } from "../lib/combatEngine";
 import { playSound, startBgMusic, stopBgMusic, setMuted, isMuted } from "../lib/soundManager";
 
-const BG_MAIN = "/new addition/gameplay777.png";
+const BG_MAIN = "/new addition/gameplay777.webp";
 const MENU_BG = "https://www.figma.com/api/mcp/asset/391bcf4f-350f-4a5a-8d08-9aad39c53e12";
 
 const DESIGN_W = 1440;
@@ -41,19 +41,19 @@ function getTypeBg(type: CardType): string {
 function getVideoForCard(card: Card | null): string | null {
   if (!card) return null;
   // Specific cards
-  if (card.id === "evasion") return "/action videos/Evasion.mp4";
-  if (card.id === "reversal_edge") return "/action videos/Reversal edge.mp4";
-  if (card.id === "finisher") return "/action videos/Kiara finishing.mp4";
+  if (card.id === "evasion") return "/action videos/Evasion.webm";
+  if (card.id === "reversal_edge") return "/action videos/Reversal edge.webm";
+  if (card.id === "finisher") return "/action videos/Kiara finishing.webm";
 
   // Generic types
-  if (card.type === "control") return "/action videos/control.mp4";
-  if (card.type === "defense") return "/action videos/defense.mp4";
+  if (card.type === "control") return "/action videos/control.webm";
+  if (card.type === "defense") return "/action videos/defense.webm";
   if (card.type === "strike") {
     // Pick one deterministically based on card ID
     const strikeVids = [
-      "/action videos/strike kick.mp4",
-      "/action videos/top strike.mp4",
-      "/action videos/Whisk_2mjy0ejzkntmxctotaznijwlmfjm00snxumytgj.mp4"
+      "/action videos/strike kick.webm",
+      "/action videos/top strike.webm",
+      "/action videos/Whisk_2mjy0ejzkntmxctotaznijwlmfjm00snxumytgj.webm"
     ];
     const total = card.id.split('').reduce((sum, char) => sum + char.charCodeAt(0), 0);
     return strikeVids[total % strikeVids.length];

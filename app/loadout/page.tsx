@@ -6,7 +6,7 @@ import { useGameStore } from "../lib/gameStore";
 import { CARDS, Card, CardType } from "../lib/gameData";
 
 // ── Assets ─────────────────────────────────────────────────────────────────
-const BG_MAIN = "/new addition/loadout 001.png";
+const BG_MAIN = "/new addition/loadout 001.webp";
 const LOGO = "https://www.figma.com/api/mcp/asset/dbd2f1d0-de97-437b-97ac-4a5426213f9e";
 
 const DESIGN_W = 1440;
