@@ -5,8 +5,7 @@ export const CUSD_ADDRESS = {
   mainnet:   "0x765DE816845861e75A25fCA122bb6898B8B1282a" as `0x${string}`,
 } as const;
 
-// Use alfajores for now; switch to mainnet when ready
-export const CUSD_CONTRACT = CUSD_ADDRESS.alfajores;
+export const CUSD_CONTRACT = CUSD_ADDRESS.mainnet;
 
 // Wager: 0.1 cUSD (18 decimals)
 export const WAGER_AMOUNT = 100_000_000_000_000_000n; // 0.1 cUSD in wei

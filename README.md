@@ -28,3 +28,4 @@ Open [http://localhost:3000](http://localhost:3000).
 4. **EGS (Provable Games) deployment (optional):** To deploy the Dojo world and the KnockOrderEGS adapter, wire the adapter into the world, and authorize EndMatch to push results:
    - Run `./scripts/deploy-egs.sh` from the repo root (requires sozo, scarb, sncast; uses `knock_order/.env.sepolia`).
    - Then set `NEXT_PUBLIC_EGS_ADAPTER_ADDRESS` in Vercel (and in `.env.local` for local) and register with the [Provable Games EGS Registry](https://docs.provable.games/embeddable-game-standard). See [docs/EGS_DEPLOY.md](docs/EGS_DEPLOY.md).
+# Action-order

@@ -9,14 +9,14 @@ import { WalletSync } from "./lib/wallet";
 
 const { connectors } = getDefaultWallets({
   appName: "Knock Order",
-  projectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID ?? "knock-order",
+  projectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID || "knock-order",
 });
 
 const config = createConfig({
-  chains: [celoAlfajores, celo],
+  chains: [celo, celoAlfajores],
   transports: {
-    [celoAlfajores.id]: http(),
     [celo.id]: http(),
+    [celoAlfajores.id]: http(),
   },
   connectors,
 });

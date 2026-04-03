@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "bot": "node scripts/agent-bot.mjs",
+    "bot:fast": "node scripts/agent-bot.mjs --matches 10 --delay 10"
   },
   "keywords": [],
   "author": "",

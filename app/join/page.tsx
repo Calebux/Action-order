@@ -25,7 +25,9 @@ export default function JoinMatch() {
   useEffect(() => {
     const scale = () => {
       if (!wrapRef.current) return;
-      const s = Math.min(window.innerWidth / DESIGN_W, window.innerHeight / DESIGN_H);
+      const w = document.body.clientWidth;
+      const h = document.body.clientHeight;
+      const s = Math.min(w / DESIGN_W, h / DESIGN_H);
       wrapRef.current.style.transform = `scale(${s})`;
     };
     scale();

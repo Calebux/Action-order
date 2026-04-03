@@ -44,7 +44,9 @@ export default function KnockOrderLandingPage() {
   useEffect(() => {
     const scale = () => {
       if (!wrapRef.current) return;
-      const s = Math.min(window.innerWidth / DESIGN_W, window.innerHeight / DESIGN_H);
+      const w = document.body.clientWidth;
+      const h = document.body.clientHeight;
+      const s = Math.min(w / DESIGN_W, h / DESIGN_H);
       wrapRef.current.style.transform = `scale(${s})`;
     };
     scale();
@@ -446,7 +448,7 @@ export default function KnockOrderLandingPage() {
           }
         `}</style>
 
-      <div style={{ width: "100vw", height: "100vh", overflow: "hidden", backgroundColor: "#0a0f1c" }}>
+      <div style={{ width: "100vw", minHeight: "100vh", overflowX: "hidden", overflowY: "auto", backgroundColor: "#0a0f1c" }}>
         <div ref={wrapRef} className="ko-land-page-wrapper" style={{ position: "relative", transformOrigin: "top left" }}>
           <WalletBadge />
           <div className="ko-land-page">
@@ -543,6 +545,25 @@ export default function KnockOrderLandingPage() {
               <img src="https://www.figma.com/api/mcp/asset/194544c7-b4b1-4d12-ac34-35b2390ecc67" alt="Social media icons" />
             </div>
 
+          </div>
+          
+          <div style={{ 
+            marginTop: '20px', 
+            padding: '24px 0', 
+            borderTop: '1px solid rgba(86,164,203,0.3)',
+            display: 'flex', 
+            flexWrap: 'wrap',
+            justifyContent: 'center', 
+            gap: '30px', 
+            width: '1440px',
+            color: '#b9e7f4', 
+            fontSize: '16px',
+            textTransform: 'uppercase',
+            letterSpacing: '1px'
+          }}>
+            <Link href="/terms" style={{ textDecoration: 'none', color: 'inherit' }}>Terms of Service</Link>
+            <Link href="/privacy" style={{ textDecoration: 'none', color: 'inherit' }}>Privacy Policy</Link>
+            <Link href="https://t.me/knockorder" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', color: 'inherit' }}>Support</Link>
           </div>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createPublicClient, createWalletClient, http, parseUnits } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
-import { celoAlfajores } from "viem/chains";
+import { celo } from "viem/chains";
 import { ERC20_ABI, CUSD_CONTRACT, PAYOUT_AMOUNT } from "../../lib/cusd";
 
 // POST /api/payout
@@ -33,13 +33,13 @@ export async function POST(req: NextRequest) {
     const account = privateKeyToAccount(treasuryKey as `0x${string}`);
 
     const publicClient = createPublicClient({
-      chain: celoAlfajores,
+      chain: celo,
       transport: http(),
     });
 
     const walletClient = createWalletClient({
       account,
-      chain: celoAlfajores,
+      chain: celo,
       transport: http(),
     });
 
