@@ -3,7 +3,36 @@
 import React from 'react';
 import Link from 'next/link';
 import { useGameStore } from './lib/gameStore';
+import { useAccount } from 'wagmi';
+import { ConnectButton } from '@rainbow-me/rainbowkit';
+import { isMiniPay, formatAddress } from './lib/minipay';
 
+
+function WalletBadge() {
+  const { address, isConnected } = useAccount();
+  // Inside MiniPay: show address pill only (no connect button)
+  if (isMiniPay() && isConnected && address) {
+    return (
+      <div style={{
+        position: "absolute", right: 40, top: 20, zIndex: 20,
+        display: "flex", alignItems: "center", gap: 8,
+        background: "rgba(15,23,42,0.85)", border: "1px solid #56a4cb",
+        borderRadius: 6, padding: "8px 14px", backdropFilter: "blur(8px)",
+      }}>
+        <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#4ade80" }} />
+        <span style={{ fontSize: 12, fontWeight: 600, color: "#b9e7f4", letterSpacing: 1 }}>
+          {formatAddress(address)}
+        </span>
+      </div>
+    );
+  }
+  // Desktop/browser: show RainbowKit connect button
+  return (
+    <div style={{ position: "absolute", right: 40, top: 20, zIndex: 20 }}>
+      <ConnectButton />
+    </div>
+  );
+}
 
 export default function KnockOrderLandingPage() {
   const playerPoints = useGameStore((s) => s.playerPoints);
@@ -402,7 +431,8 @@ export default function KnockOrderLandingPage() {
         `}</style>
 
       <div className="bg-[#0a0f1c] min-h-screen flex items-center justify-center">
-        <div className="ko-land-page-wrapper">
+        <div className="ko-land-page-wrapper" style={{ position: "relative" }}>
+          <WalletBadge />
           <div className="ko-land-page">
             <img className="ko-bg-image"
               src="/asset 1.png"
