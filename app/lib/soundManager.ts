@@ -40,6 +40,12 @@ function onFirstInteraction() {
         window.removeEventListener("pointerdown", onFirstInteraction, true);
         window.removeEventListener("click", onFirstInteraction, true);
     }
+    // Lock to landscape for more screen real estate on mobile / MiniPay
+    // (screen.orientation.lock is not in older TS DOM types, cast needed)
+    const orient = typeof screen !== "undefined"
+        ? (screen.orientation as { lock?: (t: string) => Promise<void> } | undefined)
+        : undefined;
+    orient?.lock?.("landscape").catch(() => {/* iOS/desktop — silently ignore */});
     // If bg music was requested before unlock, start it now
     if (_bgPending) {
         _bgPending = false;

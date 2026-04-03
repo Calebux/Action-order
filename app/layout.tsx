@@ -14,6 +14,13 @@ export const metadata: Metadata = {
   description: "Competitive card game platform",
 };
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  // Prevent browser UI from shrinking the viewport when keyboard opens
+  interactiveWidget: "resizes-content",
+};
+
 export default function RootLayout({
   children,
 }: {
@@ -22,6 +29,20 @@ export default function RootLayout({
   return (
     <html lang="en" className={spaceGrotesk.variable}>
       <head>
+        {/* Intercept window.electronAPI so wallet extensions that look for
+            Electron APIs don't throw and crash the React tree.
+            We use defineProperty so the setter fires even after the
+            extension overwrites window.electronAPI post-load. */}
+        <script dangerouslySetInnerHTML={{ __html: `(function(){
+  var _noop=function(){return Promise.resolve('0.0.0');};
+  var _val=window.electronAPI||{};
+  if(!_val.getAppVersion)_val.getAppVersion=_noop;
+  Object.defineProperty(window,'electronAPI',{
+    configurable:true,
+    get:function(){return _val;},
+    set:function(v){if(v&&!v.getAppVersion)v.getAppVersion=_noop;_val=v||{};}
+  });
+})();` }} />
         <link
           href="https://fonts.googleapis.com/icon?family=Material+Icons"
           rel="stylesheet"

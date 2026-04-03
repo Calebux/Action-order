@@ -1,11 +1,14 @@
 "use client";
 
-import React from 'react';
+import React, { useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { useGameStore } from './lib/gameStore';
 import { useAccount } from 'wagmi';
 import { ConnectButton } from '@rainbow-me/rainbowkit';
 import { isMiniPay, formatAddress } from './lib/minipay';
+
+const DESIGN_W = 1440;
+const DESIGN_H = 823;
 
 
 function WalletBadge() {
@@ -36,6 +39,19 @@ function WalletBadge() {
 
 export default function KnockOrderLandingPage() {
   const playerPoints = useGameStore((s) => s.playerPoints);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const scale = () => {
+      if (!wrapRef.current) return;
+      const s = Math.min(window.innerWidth / DESIGN_W, window.innerHeight / DESIGN_H);
+      wrapRef.current.style.transform = `scale(${s})`;
+    };
+    scale();
+    window.addEventListener("resize", scale);
+    return () => window.removeEventListener("resize", scale);
+  }, []);
+
   return (
     <>
       <title>Knock Order – Land Page</title>
@@ -430,8 +446,8 @@ export default function KnockOrderLandingPage() {
           }
         `}</style>
 
-      <div className="bg-[#0a0f1c] min-h-screen flex items-center justify-center">
-        <div className="ko-land-page-wrapper" style={{ position: "relative" }}>
+      <div style={{ width: "100vw", height: "100vh", overflow: "hidden", backgroundColor: "#0a0f1c" }}>
+        <div ref={wrapRef} className="ko-land-page-wrapper" style={{ position: "relative", transformOrigin: "top left" }}>
           <WalletBadge />
           <div className="ko-land-page">
             <img className="ko-bg-image"

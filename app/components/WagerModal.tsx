@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useWriteContract, useWaitForTransactionReceipt, useAccount } from "wagmi";
 import { ERC20_ABI, CUSD_CONTRACT, WAGER_AMOUNT } from "../lib/cusd";
 import { useGameStore } from "../lib/gameStore";
@@ -25,12 +25,14 @@ export function WagerModal({ onConfirmed, onSkip }: Props) {
   const [txHash, setTxHash] = useState<`0x${string}` | undefined>();
   const { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({ hash: txHash });
 
-  // Fire once when receipt lands
-  if (isSuccess && step === "confirming") {
-    setStep("done");
-    setWager(true, txHash ?? null);
-    onConfirmed();
-  }
+  // Fire once when receipt lands (must be in effect, not render)
+  useEffect(() => {
+    if (isSuccess && step === "confirming") {
+      setStep("done");
+      setWager(true, txHash ?? null);
+      onConfirmed();
+    }
+  }, [isSuccess, step]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handlePay = async () => {
     if (!address) { setErrMsg("Wallet not connected."); return; }
