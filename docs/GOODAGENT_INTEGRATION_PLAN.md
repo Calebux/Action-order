@@ -122,11 +122,15 @@ These live on **GoodAgent**, not in this repo:
 
 | Route | Purpose |
 |-------|---------|
-| `GET /partners/action-order/agents?owner=0x…` | Owner → agent lookup |
+| `GET /partners/action-order/agents?owner=0x…` | List **all** Action Order agents for owner |
 | `POST /partners/action-order/agents/:id/play` | Spawn skill for one PM2 match |
 | `POST /partners/action-order/agents/:id/record-match` | Persist Play-now results to stats |
 
 Host env: `ACTIONORDER_URL=https://www.actionorder.xyz` (or staging URL).
+
+### Multiple agents per wallet
+
+Unlike GameArena (one competition agent per wallet), **Action Order supports multiple deploys per owner**. Each agent has its own stats, daily cap, and autopilot. The dashboard dropdown selects which agent to control; Play now and record-match always target the selected `deployId`.
 
 ---
 
