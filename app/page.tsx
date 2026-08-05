@@ -483,10 +483,10 @@ export default function KnockOrderLandingPage() {
               <span className="ko-btn-label">JOIN MATCH</span>
             </Link>
 
-            <a className="ko-nav-btn ko-btn-story" href="#">
-              <svg className="ko-btn-icon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" /></svg>
-              <span className="ko-btn-label">STORY</span>
-            </a>
+            <Link className="ko-nav-btn ko-btn-story" href="/agents">
+              <svg className="ko-btn-icon" viewBox="0 0 24 24"><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></svg>
+              <span className="ko-btn-label">MY AGENTS</span>
+            </Link>
 
             <a className="ko-nav-btn ko-btn-community" href="#">
               <svg className="ko-btn-icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
