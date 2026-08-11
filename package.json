@@ -14,6 +14,7 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "@goodagent/widget": "^0.3.4",
     "@rainbow-me/rainbowkit": "^2.2.4",
     "@tanstack/react-query": "^5.72.2",
     "next": "^16.1.6",
